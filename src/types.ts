@@ -26,6 +26,7 @@ export interface Attachment {
   name: string;
   mime: string;
   size: number;
+  url?: string; // lampiran berupa tautan (Google Drive, YouTube, dll.); tanpa berkas
 }
 
 export interface NodeImage {

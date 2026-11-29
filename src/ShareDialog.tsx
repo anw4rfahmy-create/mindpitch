@@ -3,6 +3,9 @@ import { uploadShare } from "./shareRemote";
 import { encodeView } from "./shareView";
 import { Sheet, Workbook } from "./types";
 
+// Unggah lampiran ke server (Vercel Blob) dimatikan agar tidak menghabiskan kuota; gunakan lampiran tautan.
+const UPLOAD_ENABLED = false;
+
 export default function ShareDialog({ wb, sheet, onClose, onDone }: { wb: Workbook; sheet: Sheet; onClose(): void; onDone(msg: string): void }) {
   const [scope, setScope] = useState<"all" | "sheet">("all");
   const { hash, removed } = useMemo(() => encodeView(wb, scope === "all" ? null : [sheet.id]), [wb, sheet.id, scope]);
@@ -53,7 +56,7 @@ export default function ShareDialog({ wb, sheet, onClose, onDone }: { wb: Workbo
         </div>
         <div className="share-body">
           <p className="small muted">
-            Siapa pun yang membuka tautan langsung bisa melihat dan mempresentasikan materi, tanpa impor dan tanpa akun. Pilih tautan pendek (dengan lampiran) atau tautan tanpa server (hanya teks, isinya dibawa di dalam tautan).
+            Siapa pun yang membuka tautan langsung bisa melihat dan mempresentasikan materi, tanpa impor dan tanpa akun. Isi materi dibawa di dalam tautan itu sendiri, tanpa server. Lampiran berupa tautan (Drive, YouTube) ikut terbawa; berkas yang diunggah ke perangkat tidak.
           </p>
           {wb.sheets.length > 1 && (
             <div className="seg">
@@ -66,6 +69,7 @@ export default function ShareDialog({ wb, sheet, onClose, onDone }: { wb: Workbo
             </div>
           )}
 
+          {UPLOAD_ENABLED ? (
           <div className="share-pro">
             <b>Tautan pendek + lampiran</b>
             <span className="small muted">
@@ -90,6 +94,15 @@ export default function ShareDialog({ wb, sheet, onClose, onDone }: { wb: Workbo
               </>
             )}
           </div>
+
+          ) : (
+            <div className="share-pro">
+              <b>Lampiran file besar (PDF, PPT)</b>
+              <span className="small muted">
+                Unggah berkasnya ke Google Drive Anda (atur "siapa saja yang memiliki link"), lalu di jendela 📎 Lampiran pilih <b>🔗 Tambah tautan</b> dan tempel tautan Drive-nya. Tautan lampiran ikut terbawa di tautan Bagikan di bawah dan tampil sebagai pratinjau. Tidak memakai kuota Vercel.
+              </span>
+            </div>
+          )}
 
           <label className="share-label">Tautan tanpa server (tanpa lampiran)</label>
           <input className="share-field" readOnly value={link} onFocus={(e) => e.currentTarget.select()} />

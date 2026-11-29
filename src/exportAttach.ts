@@ -160,10 +160,10 @@ export async function attachmentPages(sheets: Sheet[], ptW: number, ptH: number)
     ctx.fillRect(M, top, W - M * 2, 120 * S);
     ctx.fillStyle = "#334155";
     ctx.font = `600 ${12 * S}px system-ui, sans-serif`;
-    ctx.fillText("Berkas ini tidak dapat ditampilkan di dalam PDF.", M + 16 * S, top + 24 * S);
+    ctx.fillText(it.att.url ? "Lampiran berupa tautan:" : "Berkas ini tidak dapat ditampilkan di dalam PDF.", M + 16 * S, top + 24 * S);
     ctx.font = `400 ${10.5 * S}px system-ui, sans-serif`;
     ctx.fillStyle = "#64748b";
-    ctx.fillText("Buka berkasnya langsung di aplikasi Map It, atau ekspor sebagai berkas Map It.", M + 16 * S, top + 52 * S);
+    ctx.fillText(it.att.url ? it.att.url.slice(0, 90) : "Buka berkasnya langsung di aplikasi Map It, atau ekspor sebagai berkas Map It.", M + 16 * S, top + 52 * S);
     await push(cv);
   }
   return pages;

@@ -21,11 +21,25 @@ export function stripFiles(sheets: Sheet[]): { sheets: Sheet[]; removed: number 
     if (s.bg?.imageId) (removed++, (s.bg.imageId = undefined));
     if (s.pitch?.bgImageId) (removed++, (s.pitch.bgImageId = undefined));
     if (s.floats?.length) (removed += s.floats.length, (s.floats = []));
-    if (s.table) for (const k in s.table.style) if (s.table.style[k].att?.length) (removed += s.table.style[k].att!.length, delete s.table.style[k].att);
+    const keepLinks = (l: any[]) => l.filter((a) => a.url);
+    if (s.table)
+      for (const k in s.table.style) {
+        const l = s.table.style[k].att;
+        if (!l?.length) continue;
+        const kept = keepLinks(l);
+        removed += l.length - kept.length;
+        if (kept.length) s.table.style[k].att = kept;
+        else delete s.table.style[k].att;
+      }
     for (const id in s.nodes) {
       const n = s.nodes[id];
       if (n.image) (removed++, delete n.image);
-      if (n.attachments?.length) (removed += n.attachments.length, delete n.attachments);
+      if (n.attachments?.length) {
+        const kept = keepLinks(n.attachments);
+        removed += n.attachments.length - kept.length;
+        if (kept.length) n.attachments = kept;
+        else delete n.attachments;
+      }
       if (n.audio) (removed++, delete n.audio);
     }
     return s;

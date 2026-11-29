@@ -1008,6 +1008,7 @@ export default function Editor({ initial, onBack }: Props) {
           title={(sheet.table.cells[+attachCell.split(",")[0]]?.[+attachCell.split(",")[1]] ?? "").split("\n")[0].slice(0, 40) || `sel ${+attachCell.split(",")[0] + 1}:${+attachCell.split(",")[1] + 1}`}
           items={sheet.table.style[attachCell]?.att ?? []}
           onAdd={(fs) => addCellAttachments(attachCell, fs)}
+          onAddLink={(a) => setCellAtt(attachCell, (l) => [...l, a])}
           onRemove={(id) => setCellAtt(attachCell, (l) => l.filter((a) => a.id !== id))}
           onClose={() => setAttachCell(null)}
         />
@@ -1017,6 +1018,7 @@ export default function Editor({ initial, onBack }: Props) {
           title={attachNode.text.split("\n")[0].slice(0, 40)}
           items={attachNode.attachments ?? []}
           onAdd={(fs) => addAttachments(attachFor, fs)}
+          onAddLink={(a) => setNodes((n) => updateNode(n, attachFor, { attachments: [...(n[attachFor].attachments ?? []), a] }))}
           onRemove={(id) =>
             setNodes((n) => updateNode(n, attachFor, { attachments: (n[attachFor].attachments ?? []).filter((a) => a.id !== id) }))
           }
