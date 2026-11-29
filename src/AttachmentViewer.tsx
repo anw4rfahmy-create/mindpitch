@@ -8,8 +8,8 @@ interface Props {
   title: string;
   items: Attachment[];
   startId?: string;
-  onAdd(files: File[]): void;
-  onRemove(id: string): void;
+  onAdd?(files: File[]): void;
+  onRemove?(id: string): void;
   onClose(): void;
 }
 
@@ -80,7 +80,7 @@ export default function AttachmentViewer({ title, items, startId, onAdd, onRemov
         <div className="modal-head">
           <b>Lampiran — {title}</b>
           <div className="spacer" />
-          <label className="btn small">
+          <label className="btn small" hidden={!onAdd} style={onAdd ? undefined : { display: "none" }}>
             ＋ Tambah berkas
             <input
               type="file"
@@ -92,7 +92,7 @@ export default function AttachmentViewer({ title, items, startId, onAdd, onRemov
                 e.target.value = "";
                 const ok = fs.filter((f) => f.size <= MAX_FILE_BYTES);
                 if (ok.length < fs.length) alert("Berkas di atas 60 MB dilewati.");
-                if (ok.length) onAdd(ok);
+                if (ok.length) onAdd?.(ok);
               }}
             />
           </label>
@@ -110,16 +110,18 @@ export default function AttachmentViewer({ title, items, startId, onAdd, onRemov
                   <div className="an">{a.name}</div>
                   <div className="muted small">{fmt(a.size)}</div>
                 </div>
-                <button
-                  className="btn icon small"
-                  title="Hapus"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onRemove(a.id);
-                  }}
-                >
-                  🗑
-                </button>
+                {onRemove && (
+                  <button
+                    className="btn icon small"
+                    title="Hapus"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemove(a.id);
+                    }}
+                  >
+                    🗑
+                  </button>
+                )}
               </div>
             ))}
           </div>

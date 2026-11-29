@@ -1426,3 +1426,4 @@ body.tbl-selecting, body.tbl-selecting * { user-select: none !important; cursor:
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; align-self: flex-start; }
 .seg button { border: 0; background: #fff; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .seg button.on { background: #4f46e5; color: #fff; }
+.share-pro { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid #c7d2fe; background: #eef2ff; border-radius: 10px; } .share-pro .warn { color: #b91c1c; }

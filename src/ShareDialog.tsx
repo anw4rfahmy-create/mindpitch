@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { uploadShare } from "./shareRemote";
 import { encodeView } from "./shareView";
 import { Sheet, Workbook } from "./types";
 
@@ -9,6 +10,24 @@ export default function ShareDialog({ wb, sheet, onClose, onDone }: { wb: Workbo
   const link = base + hash;
   const embedLink = base + "?embed=1" + hash;
   const code = `<iframe src="${embedLink}" width="100%" height="600" style="border:0;border-radius:12px" allowfullscreen loading="lazy"></iframe>`;
+  const [up, setUp] = useState<{ done: number; total: number; label: string } | null>(null);
+  const [shortId, setShortId] = useState<string | null>(null);
+  const [err, setErr] = useState("");
+  const doUpload = async () => {
+    setErr("");
+    setShortId(null);
+    setUp({ done: 0, total: 1, label: "" });
+    try {
+      const id = await uploadShare(wb, scope === "all" ? null : [sheet.id], (done, total, label) => setUp({ done, total, label }));
+      setShortId(id);
+    } catch (e: any) {
+      setErr(String(e?.message || e));
+    }
+    setUp(null);
+  };
+  const sLink = shortId ? `${base}?s=${shortId}` : "";
+  const sEmbed = shortId ? `${base}?embed=1&s=${shortId}` : "";
+  const sCode = shortId ? `<iframe src="${sEmbed}" width="100%" height="600" style="border:0;border-radius:12px" allowfullscreen loading="lazy"></iframe>` : "";
   const kb = Math.round(link.length / 102.4) / 10;
   const long = link.length > 8000;
 
@@ -34,7 +53,7 @@ export default function ShareDialog({ wb, sheet, onClose, onDone }: { wb: Workbo
         </div>
         <div className="share-body">
           <p className="small muted">
-            Siapa pun yang membuka tautan ini langsung bisa melihat dan mempresentasikan materi, tanpa impor dan tanpa akun. Isi materi dibawa di dalam tautan, bukan disimpan di server.
+            Siapa pun yang membuka tautan langsung bisa melihat dan mempresentasikan materi, tanpa impor dan tanpa akun. Pilih tautan pendek (dengan lampiran) atau tautan tanpa server (hanya teks, isinya dibawa di dalam tautan).
           </p>
           {wb.sheets.length > 1 && (
             <div className="seg">
@@ -47,7 +66,32 @@ export default function ShareDialog({ wb, sheet, onClose, onDone }: { wb: Workbo
             </div>
           )}
 
-          <label className="share-label">Tautan</label>
+          <div className="share-pro">
+            <b>Tautan pendek + lampiran</b>
+            <span className="small muted">
+              Mengunggah materi dan semua lampiran/gambarnya ke server Map It, lalu membuat tautan pendek. Cocok untuk materi seperti Al-Qiyas yang punya lampiran PDF/PPT.
+            </span>
+            {!shortId && (
+              <button className="btn primary" disabled={!!up} onClick={doUpload}>
+                {up ? `Mengunggah ${up.done}/${up.total}… ${up.label}` : "Unggah & buat tautan pendek"}
+              </button>
+            )}
+            {err && <div className="warn small">Gagal: {err}</div>}
+            {shortId && (
+              <>
+                <input className="share-field" readOnly value={sLink} onFocus={(e) => e.currentTarget.select()} />
+                <div className="share-row">
+                  <button className="btn primary" onClick={() => copy(sLink, "Tautan disalin")}>Salin tautan</button>
+                  <button className="btn" onClick={() => copy(sCode, "Kode sematan disalin")}>Salin kode sematan</button>
+                  <button className="btn" onClick={() => copy(sEmbed, "Tautan sematan disalin")}>Salin tautan sematan</button>
+                  <button className="btn" onClick={() => window.open(sLink, "_blank", "noopener")}>Coba buka</button>
+                </div>
+                <span className="small muted">Siapa pun yang memegang tautan ini dapat melihat materi dan lampirannya. Tautan tidak ikut berubah bila Anda mengedit.</span>
+              </>
+            )}
+          </div>
+
+          <label className="share-label">Tautan tanpa server (tanpa lampiran)</label>
           <input className="share-field" readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
           <div className="share-row">
             <button className="btn primary" onClick={() => copy(link, "Tautan disalin")}>

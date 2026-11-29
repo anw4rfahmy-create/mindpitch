@@ -4,7 +4,9 @@ import { defaultExportOpts, renderSvg } from "./exportRender";
 import { ensureFonts } from "./fonts";
 import { computeLayout } from "./layout";
 import MapPresenter from "./MapPresenter";
-import { updateNode } from "./model";
+import AttachmentViewer from "./AttachmentViewer";
+import { getFile, putFile } from "./files";
+import { updateNode, usedFileIds } from "./model";
 import PitchPanel from "./PitchPanel";
 import { saveDoc } from "./storage";
 import TablePresenter from "./TablePresenter";
@@ -32,6 +34,7 @@ export default function Viewer({ initial, embed, onExit }: { initial: Workbook; 
   const sheet = wb.sheets.find((s) => s.id === sheetId) ?? wb.sheets[0];
   const [mode, setMode] = useState<null | "pitch" | "peta" | "table" | "venn">(null);
   const [saved, setSaved] = useState(false);
+  const [attFor, setAttFor] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
   const cv = useRef<CanvasHandle>(null);
   const [fitKey, setFitKey] = useState(0);
@@ -51,6 +54,11 @@ export default function Viewer({ initial, embed, onExit }: { initial: Workbook; 
   const applySheet = (fn: (s: Sheet) => Sheet) => setWb((w) => ({ ...w, sheets: w.sheets.map((s) => (s.id === sheet.id ? fn(s) : s)) }));
 
   const copyHere = async () => {
+    // berkas dari tautan pendek ikut disalin ke perangkat
+    for (const fid of usedFileIds(wb)) {
+      const f = await getFile(fid).catch(() => undefined);
+      if (f) await putFile(wb.id, f.blob, f.name, f.type, fid);
+    }
     await saveDoc({ ...wb, id: wb.id, updatedAt: Date.now(), createdAt: Date.now() });
     setSaved(true);
   };
@@ -110,7 +118,7 @@ export default function Viewer({ initial, embed, onExit }: { initial: Workbook; 
               onMove={noop}
               onToggleCollapse={(id: string) => applySheet((s) => ({ ...s, nodes: updateNode(s.nodes, id, { collapsed: !s.nodes[id].collapsed }) }))}
               onFloatChange={noop}
-              onOpenAttachments={noop}
+              onOpenAttachments={setAttFor}
             />
           </>
         ) : (
@@ -129,8 +137,9 @@ export default function Viewer({ initial, embed, onExit }: { initial: Workbook; 
       )}
       <div className="viewer-credit">Map It by Anwar · mode lihat</div>
 
-      {mode === "pitch" && <PitchPanel wb={wb} sheet={sheet} startId={null} applySheet={applySheet as any} onClose={() => setMode(null)} />}
-      {mode === "peta" && <MapPresenter sheet={sheet} onClose={() => setMode(null)} onAttach={noop} />}
+      {attFor && sheet.nodes[attFor] && <AttachmentViewer title={sheet.nodes[attFor].text.split("\n")[0].slice(0, 40)} items={sheet.nodes[attFor].attachments ?? []} onClose={() => setAttFor(null)} />}
+      {mode === "pitch" && <PitchPanel wb={wb} sheet={sheet} startId={null} applySheet={applySheet as any} onAttach={setAttFor} onClose={() => setMode(null)} />}
+      {mode === "peta" && <MapPresenter sheet={sheet} onClose={() => setMode(null)} onAttach={setAttFor} />}
       {mode === "table" && <TablePresenter sheet={sheet} onClose={() => setMode(null)} />}
       {mode === "venn" && <VennPresenter sheet={sheet} onClose={() => setMode(null)} />}
     </div>

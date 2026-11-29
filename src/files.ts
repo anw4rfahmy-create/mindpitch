@@ -53,7 +53,31 @@ export async function putFile(docId: string, blob: Blob, name: string, type?: st
   return id;
 }
 
-export const getFile = (id: string) => run<StoredFile | undefined>("files", "readonly", (s) => s.get(id));
+// Berkas dari tautan Bagikan (mode lihat): diambil dari server saat dibuka, tidak disimpan di perangkat.
+export interface RemoteFile {
+  url: string;
+  name: string;
+  type: string;
+  size: number;
+}
+const remote = new Map<string, RemoteFile>();
+const remoteCache = new Map<string, StoredFile>();
+export const registerRemoteFiles = (m: Record<string, RemoteFile>) => Object.entries(m).forEach(([id, r]) => remote.set(id, r));
+
+export async function getFile(id: string): Promise<StoredFile | undefined> {
+  const local = await run<StoredFile | undefined>("files", "readonly", (s) => s.get(id)).catch(() => undefined);
+  if (local) return local;
+  const cached = remoteCache.get(id);
+  if (cached) return cached;
+  const r = remote.get(id);
+  if (!r) return undefined;
+  const resp = await fetch(r.url);
+  if (!resp.ok) return undefined;
+  const blob = await resp.blob();
+  const rec: StoredFile = { id, docId: "remote", name: r.name, type: r.type || blob.type, size: blob.size, blob };
+  remoteCache.set(id, rec);
+  return rec;
+}
 
 export const filesOfDoc = (docId: string) =>
   run<StoredFile[]>("files", "readonly", (s) => s.index("docId").getAll(docId));

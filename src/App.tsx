@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import Editor from "./Editor";
 import Home from "./Home";
 import { isEmbed, isViewHash, readViewHash } from "./shareView";
+import { loadShare } from "./shareRemote";
+import { normalizeWorkbook, uid } from "./model";
 import Viewer from "./Viewer";
 import { Workbook } from "./types";
 
@@ -10,6 +12,17 @@ export default function App() {
   const [view, setView] = useState<Workbook | null>(null);
   const [bad, setBad] = useState(false);
   const embed = isEmbed();
+  useEffect(() => {
+    const sid = new URLSearchParams(location.search).get("s");
+    if (!sid) return;
+    loadShare(sid)
+      .then((doc) => {
+        const wb = doc && normalizeWorkbook({ ...doc, id: uid() });
+        if (wb) setView(wb);
+        else setBad(true);
+      })
+      .catch(() => setBad(true));
+  }, []);
   useEffect(() => {
     const run = () => {
       if (!isViewHash(location.hash)) return;
