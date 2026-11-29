@@ -1403,3 +1403,26 @@ body.tbl-selecting, body.tbl-selecting * { user-select: none !important; cursor:
   .attach-split { width: auto; height: 12px; cursor: row-resize; }
   .attach-split::after { left: 50%; top: 4px; width: 36px; height: 4px; margin: 0 0 0 -18px; }
 }
+
+/* Mode lihat & Bagikan */
+.viewer { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg, #f5f7fb); }
+.viewer-top { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.viewer-title { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.viewer-body { position: relative; flex: 1; min-height: 0; overflow: auto; }
+.viewer-body > .canvas { position: absolute; inset: 0; }
+.view-static { padding: 12px; } .view-static svg { width: 100%; height: auto; max-height: none; background: #fff; border-radius: 10px; }
+.viewer-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 6px 10px; background: var(--panel); border-top: 1px solid var(--line); }
+.viewer-tab { flex-shrink: 0; border: 1px solid var(--line); background: #fff; padding: 6px 12px; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; }
+.viewer-tab.on { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+.viewer-credit { text-align: center; font-size: 11px; color: #94a3b8; padding: 2px 0 4px; background: var(--panel); }
+.viewer-bad { min-height: 100vh; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+.share-modal { width: min(640px, 100%); }
+.share-body { padding: 14px 16px 18px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.share-label { font-weight: 600; font-size: 13px; margin-top: 6px; }
+.share-field { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: 12px/1.4 ui-monospace, monospace; background: #f8fafc; color: inherit; resize: none; }
+.share-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.share-note { background: #f8fafc; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; color: #475569; }
+.share-note .warn { color: #b45309; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; align-self: flex-start; }
+.seg button { border: 0; background: #fff; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button.on { background: #4f46e5; color: #fff; }

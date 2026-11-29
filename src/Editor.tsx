@@ -7,6 +7,7 @@ import TablePresenter from "./TablePresenter";
 import VennEditor from "./VennEditor";
 import VennPresenter from "./VennPresenter";
 import MapPresenter from "./MapPresenter";
+import ShareDialog from "./ShareDialog";
 import { TABLE_TEMPLATES, TableTemplate, mapToTable } from "./table";
 import { importFile as importAny } from "./exporters";
 import SheetBar from "./SheetBar";
@@ -68,6 +69,7 @@ export default function Editor({ initial, onBack }: Props) {
   const [showFormat, setShowFormat] = useState(false);
   const [panelTab, setPanelTab] = useState<"topic" | "map" | "keys" | "help">("map");
   const [showExport, setShowExport] = useState(false);
+  const [showShare, setShowShare] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [attachFor, setAttachFor] = useState<string | null>(null);
   const [attachCell, setAttachCell] = useState<string | null>(null); // "r,c" pada lembar tabel
@@ -706,6 +708,9 @@ export default function Editor({ initial, onBack }: Props) {
         <button className="btn" onClick={() => setShowExport(true)}>
           ⬇ <span className="hide-sm">Ekspor</span>
         </button>
+        <button className="btn" onClick={() => setShowShare(true)} title="Bagikan lewat tautan atau sematkan di aplikasi lain">
+          🔗 <span className="hide-md">Bagikan</span>
+        </button>
         {isMap && (
           <button className="btn" onClick={() => setShowMapPres(true)} title="Presentasi Peta: peta terbuka bertahap, kamera mengikuti topik">
             🧭 <span className="hide-md">Presentasi Peta</span>
@@ -1019,6 +1024,7 @@ export default function Editor({ initial, onBack }: Props) {
         />
       )}
 
+      {showShare && <ShareDialog wb={doc} sheet={sheet} onClose={() => setShowShare(false)} onDone={say} />}
       {showExport && <ExportDialog wb={doc} sheet={sheet} onClose={() => setShowExport(false)} onDone={say} />}
       {showNew && (
         <div className="modal-back" onClick={() => setShowNew(false)}>
